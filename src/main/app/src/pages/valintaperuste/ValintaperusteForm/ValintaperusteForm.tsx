@@ -53,6 +53,7 @@ export const ValintaperusteForm = ({
           section="organisaatio"
           Component={OrganisaatioSection}
           header={t('yleiset.organisaatio')}
+          organisaatioOid={organisaatioOid}
         />
       )}
       {formMode === FormMode.CREATE && (

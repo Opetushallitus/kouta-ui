@@ -141,9 +141,6 @@ export const isEditorState = (value: unknown): value is EditorState => {
   return value instanceof es.constructor;
 };
 
-export const isEmptyEditorState = (state: unknown) =>
-  isEditorState(state) && state.isEmpty();
-
 export function hasWhitespace(node: ElementNode): boolean {
   for (const child of node.getChildren()) {
     if (
@@ -171,4 +168,8 @@ export const isEditorEmpty = (value: EditorState) => {
 
     return hasWhitespace(root);
   });
+};
+
+export const isEmptyEditorState = (state: unknown) => {
+  return isEditorState(state) && Boolean(isEditorEmpty(state));
 };

@@ -48,7 +48,7 @@ const validateLiitteet = errorBuilder => {
       return flow([
         validateExistence('tyyppi'),
         validateTranslations('nimi'),
-        validateOptionalTranslatedField('kuvaus'),
+        validateTranslations('kuvaus', undefined, { optional: true }),
         validateIf(!yhteinenToimitusaika, validateExistence('toimitusaika')),
         validateIf(
           !yhteinenToimitusosoite,
@@ -77,6 +77,10 @@ export const validateHakukohdeForm =
       validateIf(
         koulutustyyppi === KOULUTUSTYYPPI.LUKIOKOULUTUS,
         validateExistence('hakukohteenLinja.linja')
+      ),
+      validateArray(
+        'liitteet.liitteet',
+        validateTranslations('kuvaus', undefined, { optional: true })
       ),
       validateIfJulkaistu(
         validateInteger('aloituspaikat.aloituspaikkamaara', { min: 0 }),

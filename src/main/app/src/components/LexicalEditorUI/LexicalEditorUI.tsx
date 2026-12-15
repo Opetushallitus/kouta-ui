@@ -23,6 +23,7 @@ interface LexicalEditorUIProps {
   onFocus?: any;
   onBlur?: any;
   disabled?: boolean;
+  error?: boolean;
   hideHeaderSelect?: boolean;
 }
 
@@ -110,6 +111,7 @@ export const LexicalEditorUI = ({
   onFocus = () => {},
   onBlur = () => {},
   disabled,
+  error,
 }: LexicalEditorUIProps) => {
   const id = useId();
   const editorId = `LexicalEditor__${id}`;
@@ -136,7 +138,12 @@ export const LexicalEditorUI = ({
   };
 
   return (
-    <Container className="Editor__" hasFocus={hasFocus} disabled={disabled}>
+    <Container
+      className="Editor__"
+      hasFocus={hasFocus}
+      disabled={disabled}
+      error={error}
+    >
       {/* eslint-disable-next-line @typescript-eslint/no-deprecated -- LexicalComposer is superseded by LexicalExtensionComposer, but migrating means reworking this editor's plugin composition (children -> extensions array) and undo/redo wiring; tracked as follow-up, not part of enabling this rule. */}
       <LexicalComposer initialConfig={config}>
         <ToolbarPlugin />

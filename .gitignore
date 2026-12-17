@@ -41,3 +41,5 @@ key.pem
 /test-results/
 /playwright-report/
 /playwright/.cache/
+
+.claude/

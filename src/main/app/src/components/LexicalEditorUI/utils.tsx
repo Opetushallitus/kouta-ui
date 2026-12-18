@@ -103,47 +103,6 @@ const postprocessHtml = (html: string): string => {
   return doc.body.innerHTML;
 };
 
-export const serializeEditorState = (value: EditorState): string => {
-  const editor = createEditor(editorConfig);
-  editor.setEditorState(value);
-
-  let html = '';
-
-  editor.update(
-    () => {
-      const root = $getRoot();
-      const children = root.getChildren();
-
-      const hasOnlyOneEmptyChild =
-        children.length === 1 && children?.[0]?.getTextContent().trim() === '';
-
-      if (hasOnlyOneEmptyChild) {
-        html = '';
-      } else {
-        html = $generateHtmlFromNodes(editor, null);
-      }
-    },
-    // Päivitetään synkronisesti!
-    { discrete: true }
-  );
-
-  return postprocessHtml(html);
-};
-
-export const createEmptyEditorState = () => {
-  const editor = createEditor(editorConfig);
-  return editor.getEditorState();
-};
-
-export const isEditorState = (value: unknown): value is EditorState => {
-  const es = createEmptyEditorState();
-  // Ei voida käyttää suoraan EditorState:a instanceof-tarkistuksessa, koska lexicalista exportataan vain tyyppi
-  return value instanceof es.constructor;
-};
-
-export const isEmptyEditorState = (state: unknown) =>
-  isEditorState(state) && state.isEmpty();
-
 export function hasWhitespace(node: ElementNode): boolean {
   for (const child of node.getChildren()) {
     if (
@@ -171,4 +130,40 @@ export const isEditorEmpty = (value: EditorState) => {
 
     return hasWhitespace(root);
   });
+};
+
+export const serializeEditorState = (value: EditorState): string => {
+  if (isEditorEmpty(value)) {
+    return '';
+  }
+
+  const editor = createEditor(editorConfig);
+  editor.setEditorState(value);
+
+  let html = '';
+
+  editor.update(
+    () => {
+      html = $generateHtmlFromNodes(editor, null);
+    },
+    // Päivitetään synkronisesti!
+    { discrete: true }
+  );
+
+  return postprocessHtml(html);
+};
+
+export const createEmptyEditorState = () => {
+  const editor = createEditor(editorConfig);
+  return editor.getEditorState();
+};
+
+export const isEditorState = (value: unknown): value is EditorState => {
+  const es = createEmptyEditorState();
+  // Ei voida käyttää suoraan EditorState:a instanceof-tarkistuksessa, koska lexicalista exportataan vain tyyppi
+  return value instanceof es.constructor;
+};
+
+export const isEmptyEditorState = (state: unknown) => {
+  return isEditorState(state) && Boolean(isEditorEmpty(state));
 };

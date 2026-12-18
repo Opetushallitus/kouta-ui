@@ -2,6 +2,7 @@ import { flow } from 'lodash-es';
 
 import {
   Alkamiskausityyppi,
+  JULKAISUTILA,
   KOULUTUSTYYPPI,
   LIITTEEN_TOIMITUSTAPA,
 } from '#/src/constants';
@@ -24,41 +25,47 @@ import {
 
 const validateLiitteet = errorBuilder => {
   const values = errorBuilder.getValues();
+  const isJulkaistu = values?.tila === JULKAISUTILA.JULKAISTU;
   const yhteinenToimitusaika = values?.liitteet?.yhteinenToimitusaika;
   const yhteinenToimitusosoite = values?.liitteet?.yhteinenToimituspaikka;
 
   return flow(
-    validateExistence('organisaatioOid'),
-    validateIf(
-      yhteinenToimitusaika,
-      validateExistence('liitteet.toimitusaika')
-    ),
-    validateIf(
-      yhteinenToimitusosoite,
-      validateExistence('liitteet.toimitustapa.tapa')
-    ),
-    validateIf(
-      yhteinenToimitusosoite &&
-        values?.liitteet?.toimitustapa?.tapa ===
-          LIITTEEN_TOIMITUSTAPA.MUU_OSOITE,
-      validateTranslations('liitteet.toimitustapa.paikka.osoite.rivi1'),
-      validateExistence('liitteet.toimitustapa.paikka.postinumero')
+    validateIfJulkaistu(
+      validateExistence('organisaatioOid'),
+      validateIf(
+        yhteinenToimitusaika,
+        validateExistence('liitteet.toimitusaika')
+      ),
+      validateIf(
+        yhteinenToimitusosoite,
+        validateExistence('liitteet.toimitustapa.tapa')
+      ),
+      validateIf(
+        yhteinenToimitusosoite &&
+          values?.liitteet?.toimitustapa?.tapa ===
+            LIITTEEN_TOIMITUSTAPA.MUU_OSOITE,
+        validateTranslations('liitteet.toimitustapa.paikka.osoite.rivi1'),
+        validateExistence('liitteet.toimitustapa.paikka.postinumero')
+      )
     ),
     validateArray('liitteet.liitteet', (liitteetEb, liite) => {
       return flow([
-        validateExistence('tyyppi'),
-        validateTranslations('nimi'),
-        validateOptionalTranslatedField('kuvaus'),
-        validateIf(!yhteinenToimitusaika, validateExistence('toimitusaika')),
+        validateTranslations('kuvaus', undefined, { optional: true }),
         validateIf(
-          !yhteinenToimitusosoite,
-          validateExistence('toimitustapa.tapa')
-        ),
-        validateIf(
-          !yhteinenToimitusosoite &&
-            liite?.toimitustapa?.tapa === LIITTEEN_TOIMITUSTAPA.MUU_OSOITE,
-          validateTranslations('toimitustapa.paikka.osoite.rivi1'),
-          validateExistence('toimitustapa.paikka.postinumero')
+          isJulkaistu,
+          validateExistence('tyyppi'),
+          validateTranslations('nimi'),
+          validateIf(!yhteinenToimitusaika, validateExistence('toimitusaika')),
+          validateIf(
+            !yhteinenToimitusosoite,
+            validateExistence('toimitustapa.tapa')
+          ),
+          validateIf(
+            !yhteinenToimitusosoite &&
+              liite?.toimitustapa?.tapa === LIITTEEN_TOIMITUSTAPA.MUU_OSOITE,
+            validateTranslations('toimitustapa.paikka.osoite.rivi1'),
+            validateExistence('toimitustapa.paikka.postinumero')
+          )
         ),
       ])(liitteetEb);
     })
@@ -78,6 +85,7 @@ export const validateHakukohdeForm =
         koulutustyyppi === KOULUTUSTYYPPI.LUKIOKOULUTUS,
         validateExistence('hakukohteenLinja.linja')
       ),
+      validateLiitteet,
       validateIfJulkaistu(
         validateInteger('aloituspaikat.aloituspaikkamaara', { min: 0 }),
         validateIf(
@@ -87,7 +95,6 @@ export const validateHakukohdeForm =
         validateOptionalTranslatedField('aloituspaikat.aloituspaikkakuvaus'),
         validateArrayMinLength('pohjakoulutus.pohjakoulutusvaatimus', 1),
         validateValintakokeet,
-        validateLiitteet,
         validateExistence('jarjestyspaikkaOid'),
         validateIf(
           values?.hakuajat?.eriHakuaika,

@@ -2,7 +2,11 @@ import styled, { css } from 'styled-components';
 
 import { spacing, getThemeProp } from '#/src/theme';
 
-export const Container = styled.div<{ hasFocus: boolean; disabled?: boolean }>`
+export const Container = styled.div<{
+  hasFocus: boolean;
+  disabled?: boolean;
+  error?: boolean;
+}>`
   border: 1px solid ${getThemeProp('colors.inputBorder')};
   border-radius: ${getThemeProp('shape.borderRadius')};
   background-color: white;
@@ -26,6 +30,16 @@ export const Container = styled.div<{ hasFocus: boolean; disabled?: boolean }>`
     css`
       border-color: ${getThemeProp('colors.primary.main')};
       box-shadow: 0 0 0 3px ${getThemeProp('colors.primary.focusOutline')};
+    `}
+
+  ${({ error }) =>
+    error &&
+    css`
+      border-color: ${getThemeProp('colors.danger.main')};
+
+      &:hover {
+        border-color: ${getThemeProp('colors.danger.main')};
+      }
     `}
 
   ${({ disabled }) =>

@@ -16,6 +16,16 @@ describe('serializeEditorState', () => {
     expect(serializeEditorState(es)).toEqual('');
   });
 
+  test('empty paragraph', () => {
+    const es = parseEditorState('<p></p>');
+    expect(serializeEditorState(es)).toEqual('');
+  });
+
+  test('multiple empty paragraphs', () => {
+    const es = parseEditorState('<p></p><p></p>');
+    expect(serializeEditorState(es)).toEqual('');
+  });
+
   test('paragraph with content: accidental line break is removed', () => {
     const es = parseEditorState('<p>test<br></p>');
     expect(serializeEditorState(es)).toEqual('<p>test</p>');

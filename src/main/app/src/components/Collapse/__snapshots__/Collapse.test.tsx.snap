@@ -108,7 +108,7 @@ exports[`renders correctly 1`] = `
     </div>
   </div>
   <div
-    style="max-height: 0px; opacity: 1; overflow: visible;"
+    style="max-height: 0px; opacity: 1; overflow: visible; pointer-events: auto;"
   >
     <div>
       <div
@@ -229,7 +229,7 @@ exports[`renders correctly 2`] = `
     </div>
   </div>
   <div
-    style="max-height: 0px; opacity: 1; overflow: visible;"
+    style="max-height: 0px; opacity: 1; overflow: visible; pointer-events: auto;"
   >
     <div>
       <div
@@ -361,7 +361,7 @@ exports[`renders correctly when closed 1`] = `
     </div>
   </div>
   <div
-    style="max-height: 0px; opacity: 0; overflow: hidden;"
+    style="max-height: 0px; opacity: 0; overflow: hidden; pointer-events: none;"
   >
     <div>
       <div

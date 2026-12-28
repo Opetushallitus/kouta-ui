@@ -29,7 +29,11 @@ export const CollapseContent = ({ open = false, children }) => {
     <animated.div
       style={{
         ...style,
-        overflow: style.opacity.get() === 1 ? 'visible' : 'hidden',
+        // Follow animation frames so invisible content cannot overflow when closed.
+        overflow: style.opacity.to(opacity =>
+          opacity === 1 ? 'visible' : 'hidden'
+        ),
+        pointerEvents: open ? 'auto' : 'none',
       }}
     >
       <div ref={measureRef}>{children}</div>
